@@ -19,7 +19,7 @@
 //   - a site blocklist guard and a JSONL audit log
 // Intentionally omitted: raw `evaluate` (arbitrary JS execution).
 
-import { randomUUID } from "node:crypto";
+import crypto, { randomUUID } from "node:crypto";
 import { appendFile, mkdir, readFile, readlink, rm, stat, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { homedir } from "node:os";
@@ -314,7 +314,8 @@ function makeHandler(entry) {
 		const { pathname } = reqUrl;
 
 		if (req.method === "GET" && (pathname === "/" || pathname === "/index.html")) {
-			if (reqUrl.searchParams.get("token") !== TOKEN) {
+			const tokenParam = reqUrl.searchParams.get("token");
+			if (!tokenParam || !crypto.timingSafeEqual(crypto.createHash('sha256').update(tokenParam).digest(), crypto.createHash('sha256').update(TOKEN).digest())) {
 				sendJson(res, 403, { error: "forbidden" });
 				return;
 			}
@@ -325,7 +326,11 @@ function makeHandler(entry) {
 		}
 
 		if (req.method === "GET" && pathname.startsWith("/shot/")) {
-			if (req.headers["x-canvas-token"] !== TOKEN && reqUrl.searchParams.get("token") !== TOKEN) {
+			const headerToken = req.headers["x-canvas-token"];
+			const queryToken = reqUrl.searchParams.get("token");
+			const headerMatch = headerToken && crypto.timingSafeEqual(crypto.createHash('sha256').update(headerToken).digest(), crypto.createHash('sha256').update(TOKEN).digest());
+			const queryMatch = queryToken && crypto.timingSafeEqual(crypto.createHash('sha256').update(queryToken).digest(), crypto.createHash('sha256').update(TOKEN).digest());
+			if (!headerMatch && !queryMatch) {
 				sendJson(res, 403, { error: "forbidden" });
 				return;
 			}
@@ -349,7 +354,8 @@ function makeHandler(entry) {
 		// Every state route below requires the per-launch token templated into
 		// index.html. A cross-origin page can't read it, and the custom header
 		// also forces a CORS preflight this server never answers with allow.
-		if (req.headers["x-canvas-token"] !== TOKEN) {
+		const headerToken = req.headers["x-canvas-token"];
+		if (!headerToken || !crypto.timingSafeEqual(crypto.createHash('sha256').update(headerToken).digest(), crypto.createHash('sha256').update(TOKEN).digest())) {
 			sendJson(res, 403, { error: "forbidden" });
 			return;
 		}

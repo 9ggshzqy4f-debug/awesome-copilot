@@ -1,5 +1,5 @@
 import { createServer } from 'node:http'
-import { randomUUID } from 'node:crypto'
+import { randomUUID, createHash, timingSafeEqual } from 'node:crypto'
 import { createState, PERIODS } from './state.mjs'
 import { PREFS_DISPLAY_PATH } from './prefs.mjs'
 import { Page } from './components/page.mjs'
@@ -74,7 +74,10 @@ function hostMatches(req, boundHost) {
 function hasValidToken(req, token) {
   const header = req.headers['x-sentry-triage-csrf']
   const value = Array.isArray(header) ? header[0] : header
-  return value === token
+  if (!value) return false
+  const actual = createHash('sha256').update(value).digest()
+  const expected = createHash('sha256').update(token).digest()
+  return timingSafeEqual(actual, expected)
 }
 
 export function startServer({ port = 0, onRefresh, onAction, onWorkSelected, onRecheck, onInstallDependencies, onAuthenticate, onListProjects, onResolveProject, onInvalidateEnrichment, onIssueDetail, defaults } = {}) {

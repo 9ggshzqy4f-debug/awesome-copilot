@@ -1,4 +1,5 @@
 import { AlertIcon, MarkGithubIcon } from "@primer/octicons-react";
+import DOMPurify from 'dompurify';
 
 import {
   LearningArticleLayout,
@@ -13,6 +14,15 @@ import { pageHref } from "./pageHref";
 import type { SearchItem } from "./searchIndex";
 import { contributorsTotal as siteContributorsTotal } from "../../lib/site-data";
 import styles from "./styles/github-copilot-app.module.css";
+
+function sanitizeHtml(html: string | null | undefined) {
+  return html
+    ? DOMPurify.sanitize(html, {
+        ALLOWED_TAGS: ['span', 'p'],
+        ALLOWED_ATTR: ['class'],
+      })
+    : '';
+}
 
 const CALLOUT_TITLES: Record<CalloutKind, string> = {
   note: "Note",
@@ -40,7 +50,7 @@ function Callout({ kind, html }: { kind: CalloutKind; html: string }) {
       </div>
       <div
         className={styles.proTipBody}
-        dangerouslySetInnerHTML={{ __html: html }}
+        dangerouslySetInnerHTML={{ __html: sanitizeHtml(html) }}
       />
     </aside>
   );

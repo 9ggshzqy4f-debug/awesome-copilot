@@ -27,6 +27,7 @@
     "astro": "^7.4.7",
     "choices.js": "^11.2.2",
     "clsx": "^2.1.1",
+    "dompurify": "3.5.2",
     "front-matter": "^4.0.2",
     "gray-matter": "^4.0.3",
     "isomorphic-dompurify": "^2.36.0",

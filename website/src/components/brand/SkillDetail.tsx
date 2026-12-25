@@ -6,6 +6,7 @@ import {
   MarkGithubIcon,
 } from "@primer/octicons-react";
 import { clsx } from "clsx";
+import DOMPurify from 'dompurify';
 import React from "react";
 
 import { Button, Text } from "@primer/react-brand";
@@ -120,6 +121,15 @@ function formatSize(bytes?: number): string | null {
 
 function encodeRepoPath(filePath: string): string {
   return filePath.split("/").map(encodeURIComponent).join("/");
+}
+
+function sanitizeHtml(html: string | null | undefined) {
+  return html
+    ? DOMPurify.sanitize(html, {
+        ALLOWED_TAGS: ['span', 'p'],
+        ALLOWED_ATTR: ['class'],
+      })
+    : '';
 }
 
 /**
@@ -463,7 +473,7 @@ function FileView({
 
   if (isPrimary) {
     return markdownHtml ? (
-      <div dangerouslySetInnerHTML={{ __html: markdownHtml }} />
+      <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(markdownHtml) }} />
     ) : (
       <pre tabIndex={0} className={styles.codeBlock}>
         <code>{rawMarkdown}</code>

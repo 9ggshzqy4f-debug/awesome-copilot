@@ -1,5 +1,6 @@
 import { MarkGithubIcon, PlusIcon } from "@primer/octicons-react";
 import React from "react";
+import DOMPurify from 'dompurify';
 
 import {
   ActionMenu,
@@ -79,6 +80,15 @@ const KIND_LABELS: Record<string, string> = {
 
 const kindLabel = (kind: string) =>
   KIND_LABELS[kind] ?? kind.charAt(0).toUpperCase() + kind.slice(1);
+
+function sanitizeHtml(html: string | null | undefined) {
+  return html
+    ? DOMPurify.sanitize(html, {
+        ALLOWED_TAGS: ['span', 'p'],
+        ALLOWED_ATTR: ['class'],
+      })
+    : '';
+}
 
 const GITHUB_TREE_BASE = "https://github.com/github/awesome-copilot/tree/main";
 const GITHUB_BLOB_BASE = "https://github.com/github/awesome-copilot/blob/main";
@@ -337,7 +347,7 @@ export function PluginDetail({
 
       {markdownHtml ? (
         <section className={styles.articleSection}>
-          <div dangerouslySetInnerHTML={{ __html: markdownHtml }} />
+          <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(markdownHtml) }} />
         </section>
       ) : (
         <section className={styles.articleSection}>

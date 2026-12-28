@@ -1,6 +1,7 @@
 import { DownloadIcon, FileDirectoryIcon, MarkGithubIcon } from "@primer/octicons-react";
 import { clsx } from "clsx";
 import React from "react";
+import DOMPurify from 'dompurify';
 
 import { Button, Text } from "@primer/react-brand";
 
@@ -82,6 +83,15 @@ function kindOf(path: string): FileKind {
 
 function encodeRepoPath(filePath: string): string {
   return filePath.split("/").map(encodeURIComponent).join("/");
+}
+
+function sanitizeHtml(html: string | null | undefined) {
+  return html
+    ? DOMPurify.sanitize(html, {
+        ALLOWED_TAGS: ['span', 'p'],
+        ALLOWED_ATTR: ['class'],
+      })
+    : '';
 }
 
 /**
@@ -357,7 +367,7 @@ function RecipeFileView({
 
   if (isPrimary) {
     return markdownHtml ? (
-      <div dangerouslySetInnerHTML={{ __html: markdownHtml }} />
+      <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(markdownHtml) }} />
     ) : (
       <pre tabIndex={0} className={styles.codeBlock}>
         <code>{rawMarkdown}</code>

@@ -263,13 +263,20 @@ void ExportPackageCache(PackageWithWinMd pkg, string cacheDir)
         JsonSerializer.Serialize(namespaces, jsonOptions));
 
     // types/<Namespace>.json
+    var typesDirFull = Path.GetFullPath(typesDir);
     foreach (var ns in namespaces)
     {
         var lookupKey = ns == globalNsBucket ? string.Empty : ns;
         var types = typesByNamespace[lookupKey];
         var safeFileName = ns.Replace('.', '_') + ".json";
+        var fullPath = Path.GetFullPath(Path.Combine(typesDirFull, safeFileName));
+        if (!fullPath.StartsWith(typesDirFull + Path.DirectorySeparatorChar, StringComparison.Ordinal)
+            && fullPath != typesDirFull)
+        {
+            throw new ArgumentException("Invalid file path");
+        }
         File.WriteAllText(
-            Path.Combine(typesDir, safeFileName),
+            fullPath,
             JsonSerializer.Serialize(types, jsonOptions));
     }
 }
